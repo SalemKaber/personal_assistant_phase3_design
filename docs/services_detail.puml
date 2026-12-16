@@ -1,0 +1,146 @@
+@startuml
+class AppointmentRepository {
+}
+class AppointmentResult {
++saved : bool
++conflicts : list[Appointment]
++appointment : Appointment | None
+}
+class AppointmentService {
+-appointments : AppointmentRepository
++list_appointments(user_id: str) : list[Appointment]
++create_appointment(user_id: str, title: str, day: date, start_time: time, end_time: time, notes: str, save_anyway: bool) : AppointmentResult
++update_appointment(user_id: str, appointment_id: str, title: str, day: date, start_time: time, end_time: time, notes: str, save_anyway: bool) : AppointmentResult
++delete_appointment(user_id: str, appointment_id: str) : bool
+}
+class AuthService {
++DUPLICATE_EMAIL
+-users : UserRepository
++register(email: str, password: str) : User
++login(email: str, password: str) : User | None
++get_user(user_id: str) : User | None
++update_profile(user_id: str, email: str, notifications_enabled: bool) : None
++change_password(user_id: str, current: str, new: str) : bool
+}
+class BudgetCalculationService {
+-calculator : BudgetCalculator
++calculate_budget(user_id: str, budget_id: int) : BudgetStatus | None
++recalculate_for_expense(expense: Expense) : list[BudgetStatus]
+}
+class BudgetCalculator {
+}
+class BudgetRepository {
+}
+class BudgetService {
++create_budget(user_id: str, amount: float, threshold_percent: int, period_start: date | None, period_end: date | None, category_id: int | None) : BudgetStatus
++get_budget(user_id: str, budget_id: int) : Budget | None
++get_user_budgets(user_id: str) : list[Budget]
++get_status(user_id: str, budget_id: int) : BudgetStatus | None
++edit_budget(user_id: str, budget_id: int, amount: float, threshold_percent: int, period_start: date | None, period_end: date | None, category_id: int | None) : BudgetStatus | None
++delete_budget(user_id: str, budget_id: int) : bool
+}
+class CategoryRepository {
+}
+class DashboardService {
+-appointments : AppointmentRepository
+-tasks : TaskRepository
+-events : EventRepository
+-goals : GoalRepository
+-budgets : BudgetRepository
+-expenses : ExpenseRepository
+-categories : CategoryRepository
+-budget_calculation : BudgetCalculationService
++get_dashboard(user_id: str, today: date | None) : Dashboard
++filter_goals(user_id: str, status: str | None, start: date | None, end: date | None) : list[PersonalGoal]
++financial_summary(user_id: str, start: date | None, end: date | None, category_id: int | None, budget_id: int | None, today: date | None) : FinancialSummary
++month_range() : tuple[date, date]
++week_range() : tuple[date, date]
+}
+class EventRepository {
+}
+class EventService {
+-events : EventRepository
+-notification_service : NotificationService
++list_events(user_id: str) : list[Event]
++create_event(user_id: str, title: str, event_date: date, event_time: time, description: str, remind_at: datetime | None) : Event
++update_event(user_id: str, event_id: int, title: str, event_date: date, event_time: time, description: str, remind_at: datetime | None) : bool
++delete_event(user_id: str, event_id: int) : bool
+}
+class Expense {
+}
+class ExpenseRepository {
+}
+class ExpenseResult {
++expense : Expense
++budgets : list[BudgetStatus]
+}
+class ExpenseService {
+-expenses : ExpenseRepository
+-categories : CategoryRepository
+-budget_calculation : BudgetCalculationService
++list_expenses(user_id: str) : list[Expense]
++add_expense(user_id: str, amount: float, day: date, category_id: int, description: str | None) : ExpenseResult
++edit_expense(user_id: str, expense_id: int, amount: float, day: date, category_id: int, description: str | None) : ExpenseResult | None
++delete_expense(user_id: str, expense_id: int) : bool
++list_categories() : list[Category]
++add_category(name: str) : Category
+}
+class GoalRepository {
+}
+class GoalService {
+-goals : GoalRepository
+-progress_updates : ProgressUpdateRepository
++list_goals(user_id: str) : list[PersonalGoal]
++create_goal(user_id: str, title: str, target_date: date) : PersonalGoal
++update_goal(user_id: str, goal_id: str, title: str, target_date: date) : bool
++set_completed(user_id: str, goal_id: str, completed: bool) : bool
++record_progress(user_id: str, goal_id: str, description: str) : ProgressUpdate | None
++list_progress(user_id: str, goal_id: str) : list[ProgressUpdate]
++delete_goal(user_id: str, goal_id: str) : bool
+}
+class NotificationService {
++create_budget_alert(budget: Budget, alert: AlertType, spent: float) : BudgetAlert | None
++schedule_reminder(event: Event, remind_at: datetime) : EventReminder | None
++cancel_reminders(user_id: str, event_id: int) : None
++list_due(user_id: str, now: datetime | None) : list[Notification]
++mark_read(user_id: str, notification_id: int) : bool
+}
+class ProgressUpdateRepository {
+}
+class TaskRepository {
+}
+class TaskService {
++_PRIORITY_ORDER
+-tasks : TaskRepository
++list_tasks(user_id: str) : list[Task]
++create_task(user_id: str, title: str, due_date: date, priority: str) : Task
++update_task(user_id: str, task_id: str, title: str, due_date: date, priority: str) : bool
++update_status(user_id: str, task_id: str, status: str) : bool
++delete_task(user_id: str, task_id: str) : bool
+}
+class UserRepository {
+}
+class _Readable {
++get_by_id(entity_id: str | int) : E | None
+}
+AppointmentService ..> AppointmentRepository
+AuthService ..> UserRepository
+BudgetCalculationService ..> BudgetCalculator
+DashboardService ..> AppointmentRepository
+DashboardService ..> TaskRepository
+DashboardService ..> EventRepository
+DashboardService ..> GoalRepository
+DashboardService ..> BudgetRepository
+DashboardService ..> ExpenseRepository
+DashboardService ..> CategoryRepository
+DashboardService ..> BudgetCalculationService
+EventService ..> EventRepository
+EventService ..> NotificationService
+ExpenseResult ..> Expense
+ExpenseService ..> ExpenseRepository
+ExpenseService ..> CategoryRepository
+ExpenseService ..> BudgetCalculationService
+GoalService ..> GoalRepository
+GoalService ..> ProgressUpdateRepository
+TaskService ..> TaskRepository
+@enduml

@@ -1,0 +1,176 @@
+@startuml
+class AppointmentRepository {
++find_overlaps(user_id: str, appointment: Appointment, exclude_id: str | None) : list[Appointment]
+}
+class BudgetRepository {
+}
+class CategoryRepository {
++list_all() : list[Category]
+}
+class EventRepository {
+}
+class ExpenseRepository {
++list_for_period(user_id: str, start_date: date, end_date: date, category_id: int | None) : list[Expense]
+}
+class GoalRepository {
+}
+class InMemoryAppointmentRepository {
++find_overlaps(user_id: str, appointment: Appointment, exclude_id: str | None) : list[Appointment]
+}
+class InMemoryBudgetRepository {
+}
+class InMemoryCategoryRepository {
++list_all() : list[Category]
+}
+class InMemoryEventRepository {
+}
+class InMemoryExpenseRepository {
++list_for_period(user_id: str, start_date: date, end_date: date, category_id: int | None) : list[Expense]
+}
+class InMemoryGoalRepository {
+}
+class InMemoryNotificationRepository {
+}
+class InMemoryProgressUpdateRepository {
++list_by_goal(goal_id: str) : list[ProgressUpdate]
++delete_by_goal(goal_id: str) : None
+}
+class InMemoryRepository {
++get_by_id(entity_id: str | int) : T | None
++save(entity: T) : None
++delete(entity_id: str | int) : None
+}
+class InMemoryTaskRepository {
+}
+class InMemoryUserRepository {
++get_by_email(normalized_email: str) : User | None
+}
+class InMemoryUserScopedRepository {
++list_by_user(user_id: str) : list[E]
+}
+class JsonAppointmentRepository {
++file_name
++to_dict
++from_dict
+}
+class JsonBudgetRepository {
++file_name
++to_dict
++from_dict
+}
+class JsonCategoryRepository {
++file_name
++to_dict
++from_dict
+}
+class JsonEventRepository {
++file_name
++to_dict
++from_dict
+}
+class JsonExpenseRepository {
++file_name
++to_dict
++from_dict
+}
+class JsonFileMixin {
++file_name : str
++to_dict : Callable[[Any], dict]
++from_dict : Callable[[dict], Any]
++save(entity) : None
++delete(entity_id) : None
+}
+class JsonGoalRepository {
++file_name
++to_dict
++from_dict
+}
+class JsonNotificationRepository {
++file_name
++to_dict
++from_dict
+}
+class JsonProgressUpdateRepository {
++file_name
++to_dict
++from_dict
+}
+class JsonTaskRepository {
++file_name
++to_dict
++from_dict
+}
+class JsonUserRepository {
++file_name
++to_dict
++from_dict
+}
+class NotificationRepository {
+}
+class ProgressUpdateRepository {
++list_by_goal(goal_id: str) : list[ProgressUpdate]
++delete_by_goal(goal_id: str) : None
+}
+class Repository {
++get_by_id(entity_id: str | int) : T | None
++save(entity: T) : None
++delete(entity_id: str | int) : None
+}
+class SequenceMixin {
++_last_id
++next_id() : int
+}
+class SequentialRepository {
++next_id() : int
+}
+class TaskRepository {
+}
+class UserRepository {
++get_by_email(normalized_email: str) : User | None
+}
+class UserScopedRepository {
++list_by_user(user_id: str) : list[T]
+}
+UserScopedRepository --|> Repository
+UserRepository --|> Repository
+AppointmentRepository --|> UserScopedRepository
+TaskRepository --|> UserScopedRepository
+GoalRepository --|> UserScopedRepository
+ProgressUpdateRepository --|> Repository
+EventRepository --|> UserScopedRepository
+EventRepository --|> SequentialRepository
+NotificationRepository --|> UserScopedRepository
+NotificationRepository --|> SequentialRepository
+BudgetRepository --|> UserScopedRepository
+BudgetRepository --|> SequentialRepository
+ExpenseRepository --|> UserScopedRepository
+ExpenseRepository --|> SequentialRepository
+CategoryRepository --|> Repository
+CategoryRepository --|> SequentialRepository
+JsonUserRepository --|> JsonFileMixin
+JsonAppointmentRepository --|> JsonFileMixin
+JsonTaskRepository --|> JsonFileMixin
+JsonGoalRepository --|> JsonFileMixin
+JsonProgressUpdateRepository --|> JsonFileMixin
+JsonEventRepository --|> JsonFileMixin
+JsonNotificationRepository --|> JsonFileMixin
+JsonBudgetRepository --|> JsonFileMixin
+JsonExpenseRepository --|> JsonFileMixin
+JsonCategoryRepository --|> JsonFileMixin
+InMemoryUserScopedRepository --|> InMemoryRepository
+InMemoryUserRepository --|> InMemoryRepository
+InMemoryAppointmentRepository --|> InMemoryUserScopedRepository
+InMemoryTaskRepository --|> InMemoryUserScopedRepository
+InMemoryGoalRepository --|> InMemoryUserScopedRepository
+InMemoryProgressUpdateRepository --|> InMemoryRepository
+InMemoryEventRepository --|> SequenceMixin
+InMemoryEventRepository --|> InMemoryUserScopedRepository
+InMemoryNotificationRepository --|> SequenceMixin
+InMemoryNotificationRepository --|> InMemoryUserScopedRepository
+InMemoryBudgetRepository --|> SequenceMixin
+InMemoryBudgetRepository --|> InMemoryUserScopedRepository
+InMemoryExpenseRepository --|> SequenceMixin
+InMemoryExpenseRepository --|> InMemoryUserScopedRepository
+InMemoryCategoryRepository --|> SequenceMixin
+InMemoryCategoryRepository --|> InMemoryRepository
+@enduml

@@ -1,0 +1,226 @@
+@startuml
+class AppointmentController {
+-service : AppointmentService
++list_appointments(user_id: str) : list[Appointment]
++create_appointment(user_id: str, title: str, day: date, start_time: time, end_time: time, notes: str, save_anyway: bool) : AppointmentResult
++update_appointment(user_id: str, appointment_id: str, title: str, day: date, start_time: time, end_time: time, notes: str, save_anyway: bool) : AppointmentResult
++delete_appointment(user_id: str, appointment_id: str) : bool
+}
+class AppointmentService {
+}
+class AppointmentView {
++menu_title
+-appointment_controller : AppointmentController
++format_appointment(appointment: Appointment) : str
++render(data: list[Appointment]) : str
++render_result(result: AppointmentResult) : str
++run(user_id: str) : None
+}
+class AuthController {
+-service : AuthService
++register(email: str, password: str) : User
++login(email: str, password: str) : User | None
++get_user(user_id: str) : User | None
++update_profile(user_id: str, email: str, notifications_enabled: bool) : None
++change_password(user_id: str, current: str, new: str) : bool
+}
+class AuthService {
+}
+class BaseView {
++render(data: Any) : str
++show() : None
++section(lines: Iterable[str], empty_message: str) : str
++error() : str
++attempt(action: Callable[..., R]) : tuple[R | None, str | None]
++ask(default: str | None, optional: bool) : str | None
++ask_date(prompt: str, default: date | None, optional: bool) : date | None
++ask_time(prompt: str, default: time | None) : time
++ask_number(prompt: str, default: float | None, whole: bool, optional: bool) : float | int | None
++choose(title: str, options: Sequence[str]) : int
++pick(title: str, items: Sequence[T], describe: Callable[[T], str]) : T | None
++confirm(question: str) : bool
++run_menu(title: str, actions: Sequence[tuple[str, Callable[[], None]]]) : None
+}
+class BudgetController {
+-service : BudgetService
++create_budget(user_id: str, amount: float, threshold_percent: int, period_start: date | None, period_end: date | None, category_id: int | None) : BudgetStatus
++get_budget(user_id: str, budget_id: int) : Budget | None
++get_user_budgets(user_id: str) : list[Budget]
++get_status(user_id: str, budget_id: int) : BudgetStatus | None
++edit_budget(user_id: str, budget_id: int, amount: float, threshold_percent: int, period_start: date | None, period_end: date | None, category_id: int | None) : BudgetStatus | None
++delete_budget(user_id: str, budget_id: int) : bool
+}
+class BudgetService {
+}
+class BudgetView {
++menu_title
++ALERT_LABELS
+-budget_controller : BudgetController
+-expense_controller : ExpenseController
++format_status(status: BudgetStatus) : str
++format_budget(budget: Budget) : str
++format_expense(expense: Expense) : str
++render(data: list[BudgetStatus]) : str
++render_expenses(expenses: list[Expense]) : str
++render_alerts(statuses: list[BudgetStatus]) : str
++run(user_id: str) : None
+}
+class Cancelled {
+}
+class ConsoleApp {
+-login_view : LoginView
+-dashboard_view : DashboardView
+-notification_view : NotificationView
+-screens : list[ScreenView]
++render(data: int) : str
++run() : None
+}
+class DashboardController {
+-service : DashboardService
++get_dashboard(user_id: str, today: date | None) : Dashboard
++filter_goals(user_id: str, status: str | None, start: date | None, end: date | None) : list[PersonalGoal]
++financial_summary(user_id: str, start: date | None, end: date | None, category_id: int | None, budget_id: int | None, today: date | None) : FinancialSummary
++week_range(day: date) : tuple[date, date]
++month_range(day: date) : tuple[date, date]
+}
+class DashboardService {
+}
+class DashboardView {
++menu_title
+-dashboard_controller : DashboardController
+-expense_controller : ExpenseController | None
++format_finances() : str
++render(data: Dashboard) : str
++render_goals(goals: list[PersonalGoal]) : str
++show_dashboard(user_id: str) : None
++run(user_id: str) : None
+}
+class EventController {
+-service : EventService
++list_events(user_id: str) : list[Event]
++create_event(user_id: str, title: str, event_date: date, event_time: time, description: str, remind_at: datetime | None) : Event
++update_event(user_id: str, event_id: int, title: str, event_date: date, event_time: time, description: str, remind_at: datetime | None) : bool
++delete_event(user_id: str, event_id: int) : bool
+}
+class EventService {
+}
+class EventView {
++menu_title
+-event_controller : EventController
++format_event(event: Event) : str
++render(data: list[Event]) : str
++run(user_id: str) : None
+}
+class ExpenseController {
+-service : ExpenseService
++list_expenses(user_id: str) : list[Expense]
++add_expense(user_id: str, amount: float, day: date, category_id: int, description: str | None) : ExpenseResult
++edit_expense(user_id: str, expense_id: int, amount: float, day: date, category_id: int, description: str | None) : ExpenseResult | None
++delete_expense(user_id: str, expense_id: int) : bool
++list_categories() : list[Category]
++add_category(name: str) : Category
+}
+class ExpenseService {
+}
+class GoalController {
+-service : GoalService
++list_goals(user_id: str) : list[PersonalGoal]
++create_goal(user_id: str, title: str, target_date: date) : PersonalGoal
++update_goal(user_id: str, goal_id: str, title: str, target_date: date) : bool
++set_completed(user_id: str, goal_id: str, completed: bool) : bool
++record_progress(user_id: str, goal_id: str, description: str) : ProgressUpdate | None
++list_progress(user_id: str, goal_id: str) : list[ProgressUpdate]
++delete_goal(user_id: str, goal_id: str) : bool
+}
+class GoalService {
+}
+class GoalView {
++menu_title
+-goal_controller : GoalController
++format_goal(goal: PersonalGoal) : str
++render(data: list[PersonalGoal]) : str
++render_progress(goal: PersonalGoal, updates: list[ProgressUpdate]) : str
++run(user_id: str) : None
+}
+class LoginView {
++LOGIN_FAILED
+-auth_controller : AuthController
++render(data: User | None) : str
++run() : User | None
+}
+class NotificationController {
+-service : NotificationService
++list_due(user_id: str, now: datetime | None) : list[Notification]
++mark_read(user_id: str, notification_id: int) : bool
+}
+class NotificationService {
+}
+class NotificationView {
++menu_title
+-notification_controller : NotificationController
++render(data: list[Notification]) : str
++count(user_id: str) : int
++run(user_id: str) : None
+}
+class ProfileView {
++menu_title
+-auth_controller : AuthController
++render(data: User) : str
++run(user_id: str) : None
+}
+class ScreenView {
++menu_title : str
++run(user_id: str) : None
+}
+class TaskController {
+-service : TaskService
++list_tasks(user_id: str) : list[Task]
++create_task(user_id: str, title: str, due_date: date, priority: str) : Task
++update_task(user_id: str, task_id: str, title: str, due_date: date, priority: str) : bool
++update_status(user_id: str, task_id: str, status: str) : bool
++delete_task(user_id: str, task_id: str) : bool
+}
+class TaskService {
+}
+class TaskView {
++menu_title
++STATUS_MARKERS
+-task_controller : TaskController
++format_task(task: Task) : str
++render(data: list[Task]) : str
++run(user_id: str) : None
+}
+AppointmentController ..> AppointmentService
+AuthController ..> AuthService
+BudgetController ..> BudgetService
+DashboardController ..> DashboardService
+EventController ..> EventService
+ExpenseController ..> ExpenseService
+GoalController ..> GoalService
+NotificationController ..> NotificationService
+TaskController ..> TaskService
+AppointmentView --|> ScreenView
+AppointmentView ..> AppointmentController
+ScreenView --|> BaseView
+BudgetView --|> ScreenView
+BudgetView ..> BudgetController
+BudgetView ..> ExpenseController
+ConsoleApp --|> BaseView
+ConsoleApp ..> LoginView
+ConsoleApp ..> DashboardView
+ConsoleApp ..> NotificationView
+DashboardView --|> ScreenView
+DashboardView ..> DashboardController
+EventView --|> ScreenView
+EventView ..> EventController
+GoalView --|> ScreenView
+GoalView ..> GoalController
+LoginView --|> BaseView
+LoginView ..> AuthController
+NotificationView --|> ScreenView
+NotificationView ..> NotificationController
+ProfileView --|> ScreenView
+ProfileView ..> AuthController
+TaskView --|> ScreenView
+TaskView ..> TaskController
+@enduml

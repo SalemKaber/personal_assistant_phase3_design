@@ -1,0 +1,30 @@
+[
+  {
+    "category_id": 1,
+    "name": "Food"
+  },
+  {
+    "category_id": 2,
+    "name": "Transport"
+  },
+  {
+    "category_id": 3,
+    "name": "Bills"
+  },
+  {
+    "category_id": 4,
+    "name": "Education"
+  },
+  {
+    "category_id": 5,
+    "name": "Health"
+  },
+  {
+    "category_id": 6,
+    "name": "Entertainment"
+  },
+  {
+    "category_id": 7,
+    "name": "Other"
+  }
+]

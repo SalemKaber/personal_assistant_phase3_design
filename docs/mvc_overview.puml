@@ -1,0 +1,124 @@
+@startuml
+!pragma layout smetana
+skinparam nodesep 30
+skinparam ranksep 40
+title Personal Assistant - MVC Overview
+left to right direction
+skinparam packageStyle rectangle
+skinparam componentStyle rectangle
+skinparam linetype ortho
+skinparam shadowing false
+
+package "View Layer" {
+  [ConsoleApp] as Console
+  [GuiApp: 8 Tkinter tabs, same controllers] as Gui
+  [ProfileView] as ProfileV
+  [LoginView] as Login
+  [AppointmentView] as AppointmentV
+  [TaskView] as TaskV
+  [GoalView] as GoalV
+  [EventView] as EventV
+  [BudgetView] as BudgetV
+  [DashboardView] as DashboardV
+  [NotificationView] as NotificationV
+}
+
+package "Controller Layer" {
+  [AuthController] as AuthC
+  [AppointmentController] as AppointmentC
+  [TaskController] as TaskC
+  [GoalController] as GoalC
+  [EventController] as EventC
+  [BudgetController] as BudgetC
+  [ExpenseController] as ExpenseC
+  [DashboardController] as DashboardC
+  [NotificationController] as NotificationC
+}
+
+package "Application Service Layer" {
+  [AuthService] as AuthS
+  [AppointmentService] as AppointmentS
+  [TaskService] as TaskS
+  [GoalService] as GoalS
+  [EventService] as EventS
+  [NotificationService] as NotificationS
+  [BudgetService] as BudgetS
+  [ExpenseService] as ExpenseS
+  [BudgetCalculationService] as BudgetCalcS
+  [DashboardService] as DashboardS
+}
+
+package "Repository Layer" {
+  [Repository Protocols] as RepoProtocols
+  [InMemory Repositories] as RepoMemory
+  [JSON Repositories] as RepoJson
+}
+
+package "Domain Model Layer" {
+  [Domain Entities] as Entities
+  [BudgetCalculator] as Calculator
+  [AlertType] as Alert
+}
+
+' View to Controller
+Login --> AuthC
+ProfileV --> AuthC
+Console --> Login
+Gui --> AuthC
+AppointmentV --> AppointmentC
+TaskV --> TaskC
+GoalV --> GoalC
+EventV --> EventC
+BudgetV --> BudgetC
+BudgetV --> ExpenseC
+DashboardV --> DashboardC
+NotificationV --> NotificationC
+
+' Controller to Service
+AuthC --> AuthS
+AppointmentC --> AppointmentS
+TaskC --> TaskS
+GoalC --> GoalS
+EventC --> EventS
+BudgetC --> BudgetS
+ExpenseC --> ExpenseS
+DashboardC --> DashboardS
+NotificationC --> NotificationS
+
+' Services to Domain
+AuthS ..> Entities
+AppointmentS ..> Entities
+TaskS ..> Entities
+GoalS ..> Entities
+EventS ..> Entities
+NotificationS ..> Entities
+BudgetS ..> Entities
+ExpenseS ..> Entities
+DashboardS ..> Entities
+BudgetCalcS ..> Calculator
+Calculator ..> Alert
+
+' Service collaboration
+BudgetCalcS --> NotificationS
+ExpenseS --> BudgetCalcS
+
+EventS --> NotificationS
+BudgetS --> BudgetCalcS
+DashboardS --> BudgetCalcS
+
+' Services use repository abstractions (DIP)
+AuthS ..> RepoProtocols
+AppointmentS ..> RepoProtocols
+TaskS ..> RepoProtocols
+GoalS ..> RepoProtocols
+EventS ..> RepoProtocols
+NotificationS ..> RepoProtocols
+BudgetS ..> RepoProtocols
+ExpenseS ..> RepoProtocols
+BudgetCalcS ..> RepoProtocols
+DashboardS ..> RepoProtocols
+RepoMemory ..|> RepoProtocols
+RepoMemory ..> Entities
+RepoJson --|> RepoMemory
+
+@enduml

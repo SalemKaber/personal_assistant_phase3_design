@@ -1,0 +1,188 @@
+@startuml
+class AlertType {
++NONE
++THRESHOLD_REACHED
++BUDGET_EXCEEDED
+}
+class Appointment {
+-appointment_id : str {readOnly}
+-entity_id : str {readOnly}
++title : str
++notes : str
+-date : dt.date {readOnly}
+-start_time : dt.time {readOnly}
+-end_time : dt.time {readOnly}
++reschedule(date: dt.date, start_time: dt.time, end_time: dt.time) : None
++validate_time_range() : bool
++overlaps(other: 'Appointment') : bool
+}
+class Budget {
+-budget_id : int {readOnly}
+-entity_id : int {readOnly}
+-amount : float {readOnly}
+-threshold_percent : int {readOnly}
+-period_start : dt.date | None {readOnly}
+-period_end : dt.date | None {readOnly}
+-category_id : int | None {readOnly}
+-threshold_amount : float {readOnly}
++edit(amount: float, threshold_percent: int, period_start: dt.date | None, period_end: dt.date | None, category_id: int | None) : None
++is_valid() : bool
++covers(expense) : bool
+}
+class BudgetAlert {
+-budget_id : int {readOnly}
+-alert_type : AlertType {readOnly}
+-budget_amount : float {readOnly}
+-threshold_percent : int {readOnly}
+-dedup_key : str {readOnly}
++display_text() : str
+}
+class BudgetCalculator {
++calculate_total(expenses: Iterable[Expense]) : float
++calculate_remaining(budget: Budget, expenses: Iterable[Expense]) : float
++check_alert(budget: Budget, expenses: Iterable[Expense]) : AlertType
+}
+class BudgetStatus {
++budget_id : int
++total_spent : float
++remaining : float
++alert : AlertType
++notification : Notification | None
+}
+class Category {
+-category_id : int {readOnly}
+-name : str {readOnly}
++rename(name: str) : None
+}
+class Dashboard {
++user_id : str
++upcoming_appointments : list[Appointment]
++upcoming_events : list[Event]
++pending_tasks : list[Task]
++active_goals : list[PersonalGoal]
++financial_summary : FinancialSummary | None
++budget_statuses : list[BudgetStatus]
+}
+class Event {
+-event_id : int {readOnly}
+-entity_id : int {readOnly}
++title : str
++event_date : dt.date
++event_time : dt.time
++description : str
+-starts_at : dt.datetime {readOnly}
+}
+class EventReminder {
+-event_id : int {readOnly}
+-reminder_date : datetime {readOnly}
++display_text() : str
+}
+class Expense {
+-expense_id : int {readOnly}
+-entity_id : int {readOnly}
+-amount : float {readOnly}
+-date : dt.date {readOnly}
+-category_id : int {readOnly}
+-description : str | None {readOnly}
++edit(amount: float, date: dt.date, category_id: int, description: str | None) : None
++validate() : bool
+}
+class FinancialSummary {
++period : str
++category : str | None
++total_expenses : float
++remaining_budget : float | None
++get_total() : float
++get_remaining() : float | None
+}
+class Notification {
+-notification_id : int {readOnly}
+-entity_id : int {readOnly}
+-message : str {readOnly}
+-notification_date : datetime {readOnly}
+-created_at : datetime {readOnly}
+-is_enabled : bool {readOnly}
+-is_read : bool {readOnly}
++enable() : None
++disable() : None
++mark_read() : None
++is_due(now: datetime) : bool
++display_text() : str
+}
+class OwnedEntity {
+-user_id : str {readOnly}
+-entity_id : str | int {readOnly}
++is_owned_by(user_id: str) : bool
+}
+class PersonalGoal {
++STATUSES
+-goal_id : str {readOnly}
+-entity_id : str {readOnly}
++title : str
++target_date : dt.date
+-status : str {readOnly}
+-is_active : bool {readOnly}
++complete() : None
++reopen() : None
+}
+class ProgressUpdate {
++update_id : str
++goal_id : str
++description : str
++update_date : date
+}
+class Task {
++PRIORITIES
++STATUSES
+-task_id : str {readOnly}
+-entity_id : str {readOnly}
++title : str
++due_date : dt.date
++priority : str
+-status : str {readOnly}
+-is_pending : bool {readOnly}
++update_status(status: str) : None
+}
+class User {
++MIN_PASSWORD_LENGTH
++_EMAIL_PATTERN
++email : str
+-password_hash : str {readOnly}
+-user_id : str {readOnly}
+-currency : str {readOnly}
++notifications_enabled : bool
++create(user_id: str, email: str, password: str) : 'User'
++normalize_email() : str
++check_password(password: str) : bool
++set_password(new_password: str) : None
+}
+Appointment --|> OwnedEntity
+Budget --|> OwnedEntity
+BudgetAlert --|> Notification
+Event --|> OwnedEntity
+EventReminder --|> Notification
+Expense --|> OwnedEntity
+Notification --|> OwnedEntity
+PersonalGoal --|> OwnedEntity
+Task --|> OwnedEntity
+User "1" *-- "0..*" Appointment
+User "1" -- "0..*" Task
+User "1" -- "0..*" PersonalGoal
+PersonalGoal "1" *-- "0..*" ProgressUpdate
+User "1" -- "0..*" Event
+Event "1" -- "0..*" EventReminder
+User "1" -- "0..*" Notification
+User "1" -- "1" Dashboard
+User "1" -- "0..*" Budget
+User "1" -- "0..*" Expense
+Budget "0..*" o-- "0..*" Expense
+Expense "0..*" --> "1" Category
+Budget "0..*" --> "0..1" Category
+BudgetCalculator ..> Budget
+BudgetCalculator ..> AlertType
+Dashboard ..> Appointment
+Dashboard ..> Task
+Dashboard ..> Event
+Dashboard ..> PersonalGoal
+Dashboard ..> FinancialSummary
+@enduml
